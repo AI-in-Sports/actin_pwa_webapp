@@ -39,6 +39,15 @@ onMounted(() => {
   load()
 })
 
+// The first plan goes live a few seconds after the request: then show it in My Plan.
+usePlanPolling(() => request.value?.status === "drafting", async () => {
+  await load()
+  if (request.value?.active) {
+    useToast.success("برنامه شما آماده است.")
+    await router.replace("/plan")
+  }
+})
+
 const cancel = async () => {
   if (!confirm("درخواست برنامه لغو شود؟")) return
   try {

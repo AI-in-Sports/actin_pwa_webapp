@@ -15,7 +15,7 @@ definePageMeta({
   layout: "main",
   middleware: ["normal-auth"]
 })
-useHead({ title: "اکتین - درخواست برنامه تمرینی" })
+useHead({ title: "اکتین - درخواست برنامه تمرینی اصلاحی" })
 
 const route = useRoute()
 const router = useRouter()
@@ -124,7 +124,7 @@ const submit = async () => {
         <button type="button" aria-label="بازگشت" class="p-1 -mr-1" @click="$router.back()">
           <MaterialSymbols theme="rounded" class="text-fg">arrow_forward</MaterialSymbols>
         </button>
-        <h1 class="text-title-sm font-bold text-fg">درخواست برنامه تمرینی</h1>
+        <h1 class="text-title-sm font-bold text-fg">درخواست برنامه تمرینی اصلاحی</h1>
       </header>
 
       <div v-if="state === 'loading'" class="flex flex-col gap-3">
@@ -137,7 +137,7 @@ const submit = async () => {
       </ThemeEmptyState>
 
       <ThemeEmptyState v-else-if="!options?.sessions.length" icon="body_system" title="ابتدا یک ارزیابی آینه لازم است">
-        برنامه تمرینی بر اساس نتایج آینه هوشمند ساخته می‌شود. پس از تست در یکی از مراکز، کد QR را اسکن کنید.
+        برنامه تمرینی اصلاحی بر اساس نتایج آینه هوشمند ساخته می‌شود. پس از تست در یکی از مراکز، کد QR را اسکن کنید.
         <DsButton class="mt-4" @click="$router.push('/scan')">ثبت کد آینه</DsButton>
       </ThemeEmptyState>
 
@@ -260,7 +260,7 @@ const submit = async () => {
 
         <DsButton type="submit" size="lg" block :loading="sending">ارسال درخواست</DsButton>
         <p class="text-caption text-fg-muted text-center leading-5 -mt-3">
-          برنامه پس از بررسی و انتشار توسط متخصص در «برنامه من» نمایش داده می‌شود.
+          برنامه چند لحظه پس از ارسال در «برنامه من» نمایش داده می‌شود و متخصص شما آن را بررسی می‌کند.
         </p>
       </form>
     </div>

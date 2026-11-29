@@ -11,7 +11,7 @@ onMounted(async () => {
   try {
     const [plan, list] = await Promise.all([plans.myPlan(), plans.requests()])
     live.value = plan
-    pending.value = list.find(r => r.status === "pending_review" || r.status === "needs_review") ?? null
+    pending.value = list.find(r => r.status === "drafting" || r.status === "pending_review" || r.status === "needs_review") ?? null
   } catch { /* the shortcut is optional */ }
   loaded.value = true
 })
@@ -35,8 +35,8 @@ const nextSession = computed(() => live.value?.active?.plan.sessions[next.value]
       </span>
       <span class="block text-body-sm text-fg-muted truncate">
         <template v-if="live && nextSession">جلسه بعدی: {{ sessionLabel(next) }} · {{ sessionName(nextSession) }}</template>
-        <template v-else-if="pending">متخصص شما در حال آماده کردن برنامه است.</template>
-        <template v-else>بر اساس همین ارزیابی، برنامه تمرینی بگیرید.</template>
+        <template v-else-if="pending">برنامه شما در حال آماده‌سازی است.</template>
+        <template v-else>بر اساس همین ارزیابی، برنامه تمرینی اصلاحی بگیرید.</template>
       </span>
     </span>
     <MaterialSymbols theme="rounded" class="text-fg-subtle">chevron_left</MaterialSymbols>

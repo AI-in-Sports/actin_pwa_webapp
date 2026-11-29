@@ -94,7 +94,7 @@ useHead({title: "اکتین - صفحه اصلی"})
     <!-- Profile completion (needed for a corrective program) -->
     <div class="flex flex-col items-center gap-y-4 p-4 rounded-3xl w-full bg-surface-2" v-if="profile.complete_steps < 7">
       <p class="text-base text-center text-mainBlack font-semibold">
-        برای دریافت برنامه تمرینی ابتدا باید پروفایل خود را تکمیل کنید.
+        برای دریافت برنامه تمرینی اصلاحی ابتدا باید پروفایل خود را تکمیل کنید.
       </p>
 
       <div class="flex flex-col items-center gap-y-2 w-full">
@@ -112,7 +112,7 @@ useHead({title: "اکتین - صفحه اصلی"})
       </ThemeButton>
     </div>
 
-    <p v-if="profile.event" class="w-full text-center">برنامه تمرینی شما در حال بررسی توسط اکتین هست...</p>
+    <p v-if="profile.event" class="w-full text-center">برنامه تمرینی اصلاحی شما در حال بررسی توسط اکتین هست...</p>
 
     <template v-if="!profile.event">
       <!-- Loading -->
@@ -188,7 +188,7 @@ useHead({title: "اکتین - صفحه اصلی"})
             <template v-if="posture.attention.length">
               برنامه حرکات اصلاحی برای {{ posture.attention.slice(0, 2).map(f => f.title).join(" و ") }}
             </template>
-            <template v-else>برای حفظ وضعیت فعلی، یک برنامه تمرینی منظم بگیرید.</template>
+            <template v-else>برای حفظ وضعیت فعلی، یک برنامه تمرینی اصلاحی منظم بگیرید.</template>
           </p>
           <div class="flex gap-2 mt-1">
             <ThemeButton class="!text-sm !font-semibold" @click="$router.push('/ce')">حرکات اصلاحی</ThemeButton>

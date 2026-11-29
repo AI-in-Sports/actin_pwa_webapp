@@ -12,11 +12,17 @@ const specialist = computed(() => {
   return s.name ? `${kind} ${s.name}` : kind
 })
 
-const steps = computed(() => [
-  { text: "درخواست برنامه ثبت شد", done: true },
-  { text: `بررسی و تنظیم برنامه توسط ${specialist.value}`, done: false },
-  { text: "انتشار برنامه برای شما", done: false },
-])
+const steps = computed(() => props.request.status === "drafting"
+  ? [
+      { text: "درخواست برنامه ثبت شد", done: true },
+      { text: "ساخت برنامه بر اساس ارزیابی شما", done: false },
+      { text: "نمایش در «برنامه من»", done: false },
+    ]
+  : [
+      { text: "درخواست برنامه ثبت شد", done: true },
+      { text: `آماده‌سازی برنامه توسط ${specialist.value}`, done: false },
+      { text: "نمایش در «برنامه من»", done: false },
+    ])
 </script>
 
 <template>
@@ -29,10 +35,13 @@ const steps = computed(() => [
       {{ specialist }}<template v-if="request.center"> · {{ request.center.name }}</template>
     </p>
 
-    <JourneyTimeline v-if="request.status === 'pending_review'" :steps="steps"/>
+    <JourneyTimeline v-if="request.status === 'drafting' || request.status === 'pending_review'" :steps="steps"/>
 
+    <p v-if="request.status === 'drafting'" class="text-body-sm text-fg-muted leading-6">
+      برنامه شما بر اساس ارزیابی آماده می‌شود و معمولاً کمتر از یک دقیقه طول می‌کشد. پس از آن، {{ specialist }} برنامه را بررسی می‌کند و در صورت نیاز تغییر می‌دهد.
+    </p>
     <p v-if="request.status === 'pending_review'" class="text-body-sm text-fg-muted leading-6">
-      پیش‌نویس برنامه بر اساس ارزیابی شما آماده می‌شود و {{ specialist }} آن را بررسی و تنظیم می‌کند. پس از انتشار، برنامه همین‌جا نمایش داده می‌شود.
+      {{ specialist }} برنامه شما را آماده می‌کند. پس از آماده شدن، برنامه همین‌جا نمایش داده می‌شود.
     </p>
 
     <div v-if="request.status === 'needs_review'" class="rounded-input bg-warning/[0.08] p-3 text-body-sm text-fg leading-6">
@@ -45,7 +54,7 @@ const steps = computed(() => [
       <p v-if="request.status_note" class="mt-1 text-fg-muted">{{ request.status_note }}</p>
     </div>
 
-    <DsButton v-if="request.status === 'pending_review' || request.status === 'needs_review'"
+    <DsButton v-if="request.status === 'drafting' || request.status === 'pending_review' || request.status === 'needs_review'"
               variant="ghost" size="sm" class="self-start !px-0 text-fg-muted" @click="$emit('cancel')">
       لغو درخواست
     </DsButton>

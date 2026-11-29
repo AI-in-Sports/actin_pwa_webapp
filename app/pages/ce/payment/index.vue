@@ -40,7 +40,7 @@ useHead({title: `اکتین - پرداخت`})
       </ClientOnly>
     </div>
 
-    <h2 class="text-[24px] text-mainBlack text-center font-semibold">برنامه تمرینی شما ایجاد شد!</h2>
+    <h2 class="text-[24px] text-mainBlack text-center font-semibold">برنامه تمرینی اصلاحی شما ایجاد شد!</h2>
 
     <div class="flex flex-col w-full mt-[75px] text-mainBlack gap-4">
       <div class="flex items-center gap-2.5">
@@ -53,7 +53,7 @@ useHead({title: `اکتین - پرداخت`})
       </div>
 
       <div class="flex items-center gap-2.5">
-        <p class="whitespace-nowrap">برنامه تمرینی</p>
+        <p class="whitespace-nowrap">برنامه تمرینی اصلاحی</p>
         <div class="border w-full border-dotted border-[#E0E0E0]"></div>
         <div class="flex items-center">
           ۲۰۰,۰۰۰

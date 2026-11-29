@@ -46,8 +46,15 @@ const sessionDone = () => {
         </div>
       </div>
       <ThemeInfoRow title="هدف" :value="plan.goal"/>
+      <p v-if="version.source === 'ai'" class="rounded-input bg-info/[0.08] p-3 text-body-sm text-fg leading-6 flex gap-2">
+        <MaterialSymbols theme="rounded" class="text-info text-[20px] shrink-0">auto_awesome</MaterialSymbols>
+        <span>
+          این برنامه بر اساس ارزیابی شما ساخته شده است. {{ request.specialist.name ?? "متخصص شما" }} آن را بررسی می‌کند و اگر تغییری لازم باشد، نسخه جدید همین‌جا نمایش داده می‌شود.
+        </span>
+      </p>
       <p class="text-caption text-fg-muted">
-        منتشر شده توسط {{ version.published_by_name ?? request.specialist.name ?? "متخصص شما" }} · {{ faDate(version.published_at) }}
+        <template v-if="version.source === 'ai'">ساخته شده در {{ faDate(version.published_at) }}</template>
+        <template v-else>منتشر شده توسط {{ version.published_by_name ?? request.specialist.name ?? "متخصص شما" }} · {{ faDate(version.published_at) }}</template>
       </p>
     </DsCard>
 
