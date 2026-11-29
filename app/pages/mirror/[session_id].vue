@@ -30,7 +30,7 @@ const load = async () => {
     const status = error?.status ?? error?.statusCode
 
     if (status === 403) {
-      // Results stay hidden while a center admin reviews the claim.
+      // Claims made before guests could see results stay hidden until the center reviews them.
       const preview = await link.preview(sessionId).catch(() => null)
       if (preview?.status === "needs_review" && preview.claimed_by_you) {
         state.value = "review"
@@ -78,6 +78,18 @@ const hasFullSagittal = computed(() =>
 /** Posture findings that need attention, for the next-step card. */
 const postureAttention = computed(() => postureSummary(results.value?.posture).attention.length)
 
+/** A guest whose membership the center hasn't confirmed (or declined): results are theirs anyway. */
+const guestNote = computed(() => {
+  switch (results.value?.membership) {
+    case "needs_review":
+      return "این نتایج در حساب شما ذخیره شد. شماره شما در فهرست اعضای این مرکز نیست؛ مرکز می‌تواند بعدا شما را به اعضای خود اضافه کند تا متخصصانش هم این نتایج را ببینند."
+    case "rejected":
+      return "این نتایج در حساب شما ذخیره شده است. مرکز شما را به اعضای خود اضافه نکرد، بنابراین متخصصان مرکز به این نتایج دسترسی ندارند."
+    default:
+      return ""
+  }
+})
+
 const hasAny = computed(() =>
     !!(results.value?.heart_rate || results.value?.body_composition || results.value?.posture))
 </script>
@@ -121,6 +133,11 @@ const hasAny = computed(() =>
           <p class="text-[15px] text-[#727272] mt-[6px]">{{ centerText }}</p>
           <p class="text-[14px] text-[#9E9E9E] mt-[2px]">{{ dateText }}</p>
         </header>
+
+        <p v-if="guestNote" data-testid="guest-note"
+           class="rounded-[16px] bg-surface-2 px-[16px] py-[12px] text-[14px] text-black/70 leading-7" dir="rtl">
+          {{ guestNote }}
+        </p>
 
         <MirrorBodyCompositionCard v-if="results.body_composition" :result="results.body_composition"/>
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   claimErrorOf, consentBody, consentSentence, faDigits, headline, isLinkCode, latestByTest, measurementRows,
-  normalizeCode, postureFindings, previewBlocker, refFromScan, trend, type LinkPreview, type Measurement,
+  normalizeCode, postureFindings, previewBlocker, refFromScan, tokenFromScan, trend, type LinkPreview, type Measurement,
 } from '../app/utils/app'
 
 const m = (over: Partial<Measurement>): Measurement => ({
@@ -25,6 +25,15 @@ describe('claiming', () => {
     expect(refFromScan('https://evil.example/scan/abcdef12')).toBeNull()
     expect(refFromScan('https://app.actinhealth.ir/profile')).toBeNull()
     expect(refFromScan('')).toBeNull()
+  })
+
+  it('reads the one-time token from the QR link', () => {
+    const qr = 'https://app.actinhealth.ir/scan/2c835fe1-c9cf-4039-8fb6-5b5a072f2f65?t=aH0SpTRSzckE4AUe9aSYCs-L'
+    expect(refFromScan(qr)).toBe('2c835fe1-c9cf-4039-8fb6-5b5a072f2f65')
+    expect(tokenFromScan(qr)).toBe('aH0SpTRSzckE4AUe9aSYCs-L')
+    expect(tokenFromScan('https://app.actinhealth.ir/scan/abcdef12')).toBeNull()
+    expect(tokenFromScan('https://evil.example/scan/abcdef12?t=aH0SpTRSzckE4AUe9aSYCs-L')).toBeNull()
+    expect(tokenFromScan('482197')).toBeNull()
   })
 
   it('explains each failure status', () => {

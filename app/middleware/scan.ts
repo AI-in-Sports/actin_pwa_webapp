@@ -9,4 +9,9 @@ export default defineNuxtRouteMiddleware((to) => {
     if (!ref || Array.isArray(ref)) return navigateTo("/scan")
 
     useAuthStore().set("reportSessionId", ref)
+
+    // The mirror's QR carries a one-time token (?t=) so the code needn't be typed.
+    // Kept for this tab so it survives the sign-in detour.
+    const token = to.query.t
+    if (typeof token === "string" && token) rememberClaimToken(ref, token)
 })

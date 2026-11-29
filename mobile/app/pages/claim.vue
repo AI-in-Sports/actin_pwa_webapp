@@ -7,21 +7,28 @@ const api = useApi()
 const route = useRoute()
 const { available: canScan, scan } = useScanner()
 
-type Step = 'enter' | 'preview' | 'done' | 'review'
+/** 'guest': saved to this account, but the person is not (yet) on the center's member list. */
+type Step = 'enter' | 'preview' | 'done' | 'guest'
 const step = ref<Step>('enter')
 const typed = ref('')
 const ref_ = ref<string | null>(null)
+/** One-time token from the QR link; replaces the code on the mirror screen. */
+const token = ref<string | null>(null)
 /** Asked for when the QR link was scanned and the center also wants the code from the mirror screen. */
 const extraCode = ref('')
 const preview = ref<LinkPreview | null>(null)
 const busy = ref(false)
 const error = ref('')
 
-const load = async (ref: string) => {
+const load = async (ref: string, claimToken: string | null = null) => {
   error.value = ''
   busy.value = true
+  token.value = claimToken
   try {
-    const p = await api<LinkPreview>(`/mirror/v1/link/sessions/${encodeURIComponent(ref)}`, { optionalAuth: true })
+    const p = await api<LinkPreview>(`/mirror/v1/link/sessions/${encodeURIComponent(ref)}`, {
+      optionalAuth: true,
+      ...(claimToken ? { query: { t: claimToken } } : {}),
+    })
     ref_.value = ref
     preview.value = p
     step.value = p.claimed_by_you ? 'done' : 'preview'
@@ -45,7 +52,7 @@ const openScanner = async () => {
     if (!text) return
     const ref = refFromScan(text)
     if (!ref) return (error.value = 'این کد مربوط به آینه‌ی اکتین نیست.')
-    await load(ref)
+    await load(ref, tokenFromScan(text))
   } catch (e: any) {
     error.value = e?.message === 'camera_denied'
       ? 'برای اسکن، دسترسی دوربین را در تنظیمات گوشی برای اکتین روشن کنید یا کد را دستی وارد کنید.'
@@ -63,9 +70,9 @@ const claim = async () => {
   try {
     const res = await api<{ session_id: string, status?: string }>(
       `/mirror/v1/link/sessions/${encodeURIComponent(ref_.value)}/claim`,
-      { method: 'POST', body: needsCode ? { link_code: code } : {} },
+      { method: 'POST', body: needsCode ? { link_code: code } : token.value ? { claim_token: token.value } : {} },
     )
-    step.value = res.status === 'needs_review' ? 'review' : 'done'
+    step.value = res.status === 'needs_review' ? 'guest' : 'done'
     clearNuxtData('my-results')
   } catch (e: any) {
     error.value = CLAIM_ERROR_TEXT[claimErrorOf(e.status)]
@@ -77,13 +84,14 @@ const claim = async () => {
 const reset = () => {
   step.value = 'enter'
   typed.value = extraCode.value = error.value = ''
-  preview.value = ref_.value = null
+  preview.value = ref_.value = token.value = null
 }
 
 // Opened from a link (app.actinhealth.ir/scan/<id> handed to the app, or /claim?ref=...).
 onMounted(() => {
   const r = typeof route.query.ref === 'string' ? refFromScan(route.query.ref) : null
-  if (r) load(r)
+  const t = typeof route.query.t === 'string' && /^[A-Za-z0-9_-]{16,64}$/.test(route.query.t) ? route.query.t : null
+  if (r) load(r, t)
 })
 </script>
 
@@ -139,11 +147,12 @@ onMounted(() => {
     <DsButton variant="ghost" block @click="reset">ثبت نتیجه‌ی دیگر</DsButton>
   </DsCard>
 
-  <DsCard v-else-if="step === 'review'" class="flex flex-col items-center text-center gap-3 py-8">
-    <MaterialSymbols theme="rounded" class="text-[48px] text-warning">hourglass_top</MaterialSymbols>
-    <p class="text-title-sm font-semibold">منتظر تایید مرکز</p>
-    <p class="text-body-sm text-fg-muted">شماره‌ی شما در فهرست اعضای این مرکز نبود. پس از تایید پذیرش، نتیجه در بخش نتایج من دیده می‌شود.</p>
-    <DsButton variant="ghost" block @click="reset">بازگشت</DsButton>
+  <DsCard v-else-if="step === 'guest'" class="flex flex-col items-center text-center gap-3 py-8">
+    <MaterialSymbols theme="rounded" filled class="text-[48px] text-success">check_circle</MaterialSymbols>
+    <p class="text-title-sm font-semibold">نتیجه در حساب شما ثبت شد</p>
+    <p class="text-body-sm text-fg-muted">شماره‌ی شما در فهرست اعضای این مرکز نیست. نتایج همین حالا در بخش نتایج من است؛ مرکز می‌تواند بعدا شما را به اعضای خود اضافه کند.</p>
+    <DsButton block @click="navigateTo('/results')">دیدن نتایج</DsButton>
+    <DsButton variant="ghost" block @click="reset">ثبت نتیجه‌ی دیگر</DsButton>
   </DsCard>
 
   <p v-if="error" role="alert" class="rounded-card bg-danger/[0.08] text-danger p-4 text-body-sm">{{ error }}</p>

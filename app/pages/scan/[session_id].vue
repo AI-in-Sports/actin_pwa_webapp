@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {
   CENTER_LABELS, CLAIM_ERROR_TEXT, TEST_LABELS,
-  isLinkCode, normalizeCode, useMirrorLink,
+  claimTokenFor, forgetClaimToken, isLinkCode, normalizeCode, useMirrorLink,
   type ClaimError, type LinkPreview
 } from "~/composables/useMirrorLink"
 
@@ -22,6 +22,8 @@ const care = useCare()
 const shareConsent = shallowRef(true)
 
 const linkRef = route.params.session_id as string
+/** One-time token from the mirror's QR link; with it the 6-digit code isn't needed. */
+const claimToken = (typeof route.query.t === "string" && route.query.t) || claimTokenFor(linkRef)
 
 type Phase =
   | "loading"       // fetching the session
@@ -30,7 +32,6 @@ type Phase =
   | "confirm"       // signed in, opened with the 6-digit code: one tap to claim
   | "code"          // signed in, opened from the QR: needs the code from the mirror
   | "claiming"
-  | "review"        // claimed, waiting for the center to approve
   | "error"
 
 const phase = shallowRef<Phase>("loading")
@@ -44,6 +45,7 @@ const fail = (reason: ClaimError, message?: string) => {
 }
 
 const goToResults = (sessionId: string, act?: string) => {
+  forgetClaimToken(linkRef)
   store.del("reportSessionId")
   store.$persist()
   location.replace(`/mirror/${encodeURIComponent(sessionId)}${act ? `?act=${act}` : ""}`)
@@ -94,7 +96,7 @@ const load = async () => {
   let data: LinkPreview | null
 
   try {
-    data = await link.preview(linkRef)
+    data = await link.preview(linkRef, claimToken)
   } catch {
     return fail("server")
   }
@@ -113,15 +115,11 @@ const load = async () => {
     case "cancelled":
       return fail("expired")
 
+    // Guests keep their results whatever the center decides about membership.
     case "rejected":
-      return fail(data.claimed_by_you ? "rejected" : "taken")
-
     case "claimed":
-      if (data.claimed_by_you) return goToResults(data.session_id ?? linkRef)
-      return fail("taken")
-
     case "needs_review":
-      if (data.claimed_by_you) { phase.value = "review"; return }
+      if (data.claimed_by_you) return goToResults(data.session_id ?? linkRef)
       return fail("taken")
 
     case "pending":
@@ -173,19 +171,15 @@ const submitClaim = async () => {
   const previous = phase.value
   phase.value = "claiming"
 
-  const outcome = await link.claim(linkRef, linkCode)
+  const outcome = await link.claim(linkRef, linkCode, linkCode ? undefined : claimToken)
 
   if (outcome.kind === "claimed") {
     if (shareConsent.value) await recordConsent()
     return goToResults(outcome.sessionId, "claimed")
   }
 
-  if (outcome.kind === "needs_review") {
-    store.del("reportSessionId")
-    store.$persist()
-    phase.value = "review"
-    return
-  }
+  // A guest: the results are theirs now; the center decides about membership later.
+  if (outcome.kind === "needs_review") return goToResults(outcome.sessionId, "claimed")
 
   switch (outcome.reason) {
     case "wrong_code":
@@ -314,21 +308,6 @@ const phoneText = computed(() => store.phone ? persianNumber(store.phone.toStrin
       <button class="mt-[16px] text-[14px] text-mainSubDead underline" @click="goToLogin">
         با شماره دیگری وارد می‌شوم
       </button>
-    </template>
-
-    <!-- Claimed, waiting for the center -->
-    <template v-else-if="phase === 'review'">
-      <img src="~/assets/icons/icon_unknown_circle.svg" class="w-[56px]" alt="">
-      <h2 class="text-[20px] font-bold mt-[16px]">در انتظار تایید مرکز</h2>
-      <p class="text-[15px] text-black/70 mt-[12px] mb-[32px] leading-7">
-        شماره شما در فهرست اعضای این مرکز نیست. نتایج ثبت شد و پس از تایید مدیر مرکز در حساب شما نمایش داده می‌شود.
-      </p>
-      <JourneyTimeline class="mb-[32px]" :steps="[
-        { text: 'اسکن در آینه انجام شد', done: true },
-        { text: 'نتایج در حساب شما ذخیره شد', done: true },
-        { text: 'تایید مرکز', done: false },
-      ]"/>
-      <ThemeButton @click="$router.replace('/home')">رفتن به صفحه اصلی</ThemeButton>
     </template>
 
     <!-- Terminal errors -->
