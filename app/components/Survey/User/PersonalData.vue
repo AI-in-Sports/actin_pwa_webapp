@@ -37,11 +37,11 @@ const submitProfileInfo = async () => {
 </script>
 
 <template>
-  <div class="flex h-full w-full justify-center p-4">
+  <div class="flex w-full justify-center">
     <form
         ref="profileInfoForm"
         @submit.prevent="submitProfileInfo"
-        class="flex flex-col gap-8 max-w-[500px] w-full h-full items-center justify-end sm:justify-center">
+        class="flex flex-col gap-6 w-full items-center">
       <h2 class="font-semibold text-2xl text-black/80">مشخصات فردی</h2>
 
       <ThemeInput v-model:value="first_name" type="text" placeholder="نام" required class="w-full"/>
