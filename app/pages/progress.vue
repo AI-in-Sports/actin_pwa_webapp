@@ -51,6 +51,7 @@ const weightValues = computed(() => bodySeries.value.map(m => m.data?.weight_kg)
 const fatValues = computed(() => bodySeries.value.map(m => m.data?.body_fat_pct).filter((v): v is number => typeof v === "number"))
 
 const heartRate = computed(() => latestOf(measurements.value, "heart_rate"))
+const heartReading = computed(() => heartRate.value ? heartRateReading(heartRate.value.data?.bpm, heartRate.value.pulse_check) : null)
 
 /** One row per mirror session, newest first. */
 const sessions = computed(() => {
@@ -149,12 +150,21 @@ const signed = (n: number, digits = 1) => `${n > 0 ? "+" : ""}${faNumber(n, digi
         </template>
       </section>
 
-      <section v-if="heartRate?.data?.bpm" class="w-full rounded-3xl border border-[#E0E0E0] p-4 flex items-center justify-between">
-        <div>
-          <h2 class="text-[16px] font-bold text-mainBlack">ضربان قلب</h2>
-          <p class="text-[13px] text-mainSubDead">{{ faDate(heartRate.measured_at) }}</p>
+      <section v-if="heartRate && heartReading?.bpm" class="w-full rounded-3xl border border-[#E0E0E0] p-4 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-[16px] font-bold text-mainBlack">ضربان قلب</h2>
+            <p class="text-[13px] text-mainSubDead">{{ faDate(heartRate.measured_at) }}</p>
+          </div>
+          <p class="text-[22px] font-bold text-mainBlack" dir="ltr">{{ faNumber(heartReading.bpm, 0) }} <span class="text-[12px] font-normal">BPM</span></p>
         </div>
-        <p class="text-[22px] font-bold text-mainBlack" dir="ltr">{{ faNumber(heartRate.data.bpm, 0) }} <span class="text-[12px] font-normal">BPM</span></p>
+        <p v-if="heartReading.source === 'manual'" class="text-[13px] text-mainSubDead">
+          شمارش دستی {{ faNumber(heartReading.manual, 0) }}، آینه {{ heartReading.mirror === null ? "—" : faNumber(heartReading.mirror, 0) }}
+          <template v-if="heartReading.difference !== null">(اختلاف <span dir="ltr">{{ signedFa(heartReading.difference) }}</span>)</template>
+        </p>
+        <p class="text-[12px] text-mainSubDead leading-5">
+          {{ heartReading.source === 'manual' ? `${MIRROR_HEART_RATE_CAVEAT} ${MANUAL_PULSE_NOTE}` : MIRROR_HEART_RATE_CAVEAT }}
+        </p>
       </section>
 
       <!-- Next scan -->

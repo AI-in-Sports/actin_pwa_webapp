@@ -36,6 +36,21 @@ export type Measurement = {
   data: Record<string, unknown>
   revision: number
   corrected: boolean
+  /** Heart rate only: the wrist pulse counted by hand in the same scan; null without a pulse check. */
+  pulse_check?: PulseCheck | null
+}
+
+/** The hand-counted wrist pulse of a scan, beside the camera reading of the same window. */
+export type PulseCheck = {
+  manual_bpm: number
+  count: number
+  duration_s: number
+  camera_bpm: number | null
+  camera_status: 'ok' | 'insufficient_signal' | 'unavailable'
+  /** camera_bpm − manual_bpm; null when the camera gave none. */
+  difference_bpm: number | null
+  sample: boolean
+  measured_at: string
 }
 
 export type HistoryEntry = {
@@ -244,10 +259,29 @@ export const measurementRows = (data: Record<string, unknown> | null) =>
     .filter(([key, v]) => !HIDDEN_FIELDS.has(key) && (typeof v === 'number' || typeof v === 'string'))
     .map(([key, v]) => ({ key, label: fieldLabel(key), value: typeof v === 'number' ? faDigits(v) : String(v) }))
 
+/** Shown with every heart rate the mirror's camera read. */
+export const MIRROR_HEART_RATE_CAVEAT = 'ضربان قلب گرفته شده توسط آیینه ممکنه خطا داشته باشه.'
+export const MANUAL_PULSE_NOTE = 'ضربانی که با شمردن نبض روی مچ ثبت شده قابل‌اعتمادتره.'
+
+/** Hand count, mirror reading and their difference (mirror − hand), for the comparison on a result. */
+export const pulseComparison = (m: Pick<Measurement, 'type' | 'data' | 'pulse_check'>) => {
+  const p = m.type === 'heart_rate' ? m.pulse_check : null
+  if (!p) return null
+  const mirror = typeof m.data?.bpm === 'number' ? (m.data.bpm as number) : p.camera_bpm
+  const difference = mirror === null ? null : Math.round((mirror - p.manual_bpm) * 10) / 10
+  const signed = difference === null ? '—' : difference === 0 ? faDigits(0) : `${difference > 0 ? '+' : '−'}${faDigits(Math.abs(difference))}`
+  return { manual: p.manual_bpm, mirror, difference, signed }
+}
+
 /** The one number shown on a result card. */
-export const headline = (m: Pick<Measurement, 'type' | 'data'>): string => {
+export const headline = (m: Pick<Measurement, 'type' | 'data'> & { pulse_check?: PulseCheck | null }): string => {
   const d = m.data ?? {}
-  if (m.type === 'heart_rate' && typeof d.bpm === 'number') return `${faDigits(d.bpm)} ضربه در دقیقه`
+  if (m.type === 'heart_rate') {
+    // The hand count is the more reliable reading, so it is the one shown when there is one.
+    const manual = m.pulse_check?.manual_bpm
+    if (typeof manual === 'number') return `${faDigits(manual)} ضربه در دقیقه (شمارش دستی)`
+    if (typeof d.bpm === 'number') return `${faDigits(d.bpm)} ضربه در دقیقه`
+  }
   if (m.type === 'body_composition' && typeof d.weight_kg === 'number') {
     const fat = typeof d.body_fat_pct === 'number' ? ` · چربی ${faDigits(d.body_fat_pct)}٪` : ''
     return `${faDigits(d.weight_kg)} کیلوگرم${fat}`
