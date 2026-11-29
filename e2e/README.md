@@ -1,6 +1,6 @@
 # Member app end-to-end tests
 
-Playwright tests that drive the built member app on a phone viewport against a real
+Playwright tests that drive the built member app on two phones (Chrome on a Pixel 7, Safari on an iPhone 13) against a real
 `actin_pwa_backend`, Postgres and Redis. Nothing is mocked: registration uses the real
 OTP flow, with the API in `MOCK_OTP=true` mode so the code is kept in Redis, where the
 tests read it.
