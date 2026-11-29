@@ -13,3 +13,4 @@ docker_compose*
 npm-debug.log*
 pnpm-debug.log*
 mobile
+e2e

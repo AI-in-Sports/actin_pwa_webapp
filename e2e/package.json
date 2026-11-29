@@ -1,0 +1,17 @@
+{
+  "name": "actin-webapp-e2e",
+  "private": true,
+  "type": "module",
+  "description": "End-to-end tests: the built member app against a real actin_pwa_backend, Postgres and Redis.",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report",
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "^24.19.2",
+    "redis": "^6.4.0",
+    "typescript": "^7.0.2"
+  }
+}

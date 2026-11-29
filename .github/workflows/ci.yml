@@ -35,6 +35,118 @@ jobs:
       - name: Build
         run: pnpm build
 
+  e2e:
+    # The built member app against a real actin_pwa_backend (main), Postgres and Redis:
+    # OTP registration and completing the profile in bottom drawers. See e2e/README.md.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: actin_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      NPM_ACTIN_TOKEN: ${{ secrets.NPM_ACTIN_TOKEN || secrets.GITHUB_TOKEN }}
+      # Fine-grained token with read access to AI-in-Sports/actin_pwa_backend.
+      ACTIN_CI_TOKEN: ${{ secrets.ACTIN_CI_TOKEN }}
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/actin_e2e
+      REDIS_CONNECTION: redis://localhost:6379
+      ACTIN_BACKEND_DIR: ${{ github.workspace }}/actin_pwa_backend
+      E2E_API_URL: http://localhost:8080
+      E2E_APP_URL: http://localhost:3000
+    steps:
+      - name: Needs ACTIN_CI_TOKEN
+        id: gate
+        run: |
+          if [ -z "$ACTIN_CI_TOKEN" ]; then
+            echo "::notice::Skipping the end-to-end run: add the ACTIN_CI_TOKEN secret (read access to actin_pwa_backend) to enable it."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.run == 'true'
+        with:
+          path: webapp
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.run == 'true'
+        with:
+          repository: AI-in-Sports/actin_pwa_backend
+          token: ${{ secrets.ACTIN_CI_TOKEN }}
+          path: actin_pwa_backend
+      - uses: pnpm/action-setup@v4
+        if: steps.gate.outputs.run == 'true'
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.run == 'true'
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: |
+            webapp/pnpm-lock.yaml
+            webapp/e2e/pnpm-lock.yaml
+      - name: Build the API
+        if: steps.gate.outputs.run == 'true'
+        working-directory: actin_pwa_backend
+        run: |
+          npx -y pnpm@8.15.9 install --frozen-lockfile
+          npx -y pnpm@8.15.9 build
+      - name: Build the member app against the local API
+        if: steps.gate.outputs.run == 'true'
+        working-directory: webapp
+        env:
+          APP_BACKEND: http://localhost:8080
+        run: |
+          echo "//npm.pkg.github.com/:_authToken=${NPM_ACTIN_TOKEN}" >> "$HOME/.npmrc"
+          pnpm install --frozen-lockfile
+          pnpm generate
+      - name: Install Playwright
+        if: steps.gate.outputs.run == 'true'
+        working-directory: webapp/e2e
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm typecheck
+          pnpm exec playwright install --with-deps chromium
+      - name: Start the API and the member app
+        if: steps.gate.outputs.run == 'true'
+        working-directory: webapp/e2e
+        env:
+          APP_DIST: ${{ github.workspace }}/webapp/.output/public
+        run: ./scripts/start-stack.sh
+      - name: End-to-end tests
+        if: steps.gate.outputs.run == 'true'
+        working-directory: webapp/e2e
+        run: pnpm test
+      - name: Keep the report and logs
+        if: failure() && steps.gate.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report
+          path: |
+            webapp/e2e/playwright-report
+            webapp/e2e/test-results
+            webapp/e2e/.stack/*.log
+          retention-days: 14
+
   mobile-shell:
     runs-on: ubuntu-latest
     steps:
