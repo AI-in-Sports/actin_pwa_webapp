@@ -1,12 +1,18 @@
 <script setup lang="ts">
 /**
- * The two ways to act on a result: Path A, a corrective exercise program, and Path B, a
- * specialist. Shown under mirror results and the posture report.
+ * Ways to act on a result: a training plan reviewed by the member's specialist (built on
+ * this assessment), the corrective exercise program, or a specialist consultation. Shown
+ * under mirror results and the posture report.
  */
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   /** Number of posture findings that need attention; 0 shows the "keep it up" wording. */
   attention?: number
-}>(), { attention: 0 })
+  /** The assessment the plan request starts from (preselected on the form). */
+  session?: string | null
+}>(), { attention: 0, session: null })
+
+const planLink = computed(() =>
+    props.session ? `/plan/request?session=${encodeURIComponent(props.session)}` : "/plan/request")
 </script>
 
 <template>
@@ -33,11 +39,16 @@ withDefaults(defineProps<{
     </p>
 
     <button type="button" class="w-full rounded-full bg-mainYellow text-mainBlack font-semibold text-[16px] p-[12px] hover:scale-[0.98]"
-            @click="$router.push('/ce')">
-      دریافت برنامه تمرینی
+            data-testid="request-plan" @click="$router.push(planLink)">
+      درخواست برنامه تمرینی
     </button>
-    <ThemeBorderButton class="!text-[16px] !font-semibold" @click="$router.push('/physio/list')">
-      مشاوره با متخصص
-    </ThemeBorderButton>
+    <div class="flex gap-2">
+      <ThemeBorderButton class="!text-[15px] !font-semibold" @click="$router.push('/ce')">
+        حرکات اصلاحی
+      </ThemeBorderButton>
+      <ThemeBorderButton class="!text-[15px] !font-semibold" @click="$router.push('/physio/list')">
+        مشاوره با متخصص
+      </ThemeBorderButton>
+    </div>
   </section>
 </template>
