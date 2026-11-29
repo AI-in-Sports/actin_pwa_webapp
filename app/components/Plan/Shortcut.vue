@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PLAN_STATUS, usePlans, useNextSession, type PlanRequest } from "~/composables/usePlans"
+import { PLAN_STATUS, sessionLabel, sessionName, usePlans, useNextSession, type PlanRequest } from "~/composables/usePlans"
 
 /** Home's shortcut to My Plan: the live plan and its next session, a pending request, or an invitation. */
 const plans = usePlans()
@@ -34,7 +34,7 @@ const nextSession = computed(() => live.value?.active?.plan.sessions[next.value]
         <DsBadge v-else-if="pending" :tone="PLAN_STATUS[pending.status].tone">{{ PLAN_STATUS[pending.status].text }}</DsBadge>
       </span>
       <span class="block text-body-sm text-fg-muted truncate">
-        <template v-if="live && nextSession">جلسه بعدی: {{ nextSession.name }}</template>
+        <template v-if="live && nextSession">جلسه بعدی: {{ sessionLabel(next) }} · {{ sessionName(nextSession) }}</template>
         <template v-else-if="pending">متخصص شما در حال آماده کردن برنامه است.</template>
         <template v-else>بر اساس همین ارزیابی، برنامه تمرینی بگیرید.</template>
       </span>

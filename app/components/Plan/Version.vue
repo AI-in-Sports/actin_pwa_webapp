@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { planReviewDate, useNextSession, type PlanRequest } from "~/composables/usePlans"
+import { planReviewDate, sessionLabel, sessionName, useNextSession, type PlanRequest } from "~/composables/usePlans"
 
 /**
  * The published plan: goal, duration, sessions per week, review date and who published
@@ -59,13 +59,16 @@ const sessionDone = () => {
       <p v-for="c in plan.cautions" :key="c" class="text-body-sm text-fg leading-6">{{ c }}</p>
     </DsCard>
 
-    <section v-for="(s, i) in plan.sessions" :key="s.name"
+    <section v-for="(s, i) in plan.sessions" :key="i"
              class="rounded-card border p-card flex flex-col gap-2"
              :class="i === next ? 'border-accent bg-accent/5' : 'border-border bg-canvas'">
       <button type="button" class="flex items-center justify-between gap-2 text-right" :aria-expanded="opened === i" @click="opened = opened === i ? null : i">
-        <span>
-          <DsBadge v-if="i === next" tone="accent" class="mb-1">جلسه بعدی</DsBadge>
-          <span class="block text-body-lg font-bold text-fg">{{ s.name }}</span>
+        <span class="min-w-0">
+          <span class="flex items-center gap-2">
+            <span class="text-body-lg font-bold text-fg">{{ sessionLabel(i) }}</span>
+            <DsBadge v-if="i === next" tone="accent">جلسه بعدی</DsBadge>
+          </span>
+          <span class="block text-body font-semibold text-fg">{{ sessionName(s) }}</span>
           <span class="block text-body-sm text-fg-muted">{{ s.focus }} · {{ persianNumber(String(s.exercises.length)) }} حرکت</span>
         </span>
         <MaterialSymbols theme="rounded" class="text-fg-subtle transition" :class="{ 'rotate-180': opened === i }">expand_more</MaterialSymbols>
