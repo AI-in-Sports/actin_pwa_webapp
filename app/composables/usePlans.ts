@@ -182,6 +182,16 @@ export const planReviewDate = (v: PlanVersion) => {
     return d
 }
 
+/** Sessions are numbered by the app: "جلسه ۱", "جلسه ۲"... */
+export const sessionLabel = (index: number) => `جلسه ${persianNumber(String(index + 1))}`
+
+/**
+ * The session's own name without a leading letter or number the draft may carry
+ * ("جلسه الف: تمام بدن" or "Session A - Full body" -> "تمام بدن"), since the app numbers sessions.
+ */
+export const sessionName = (s: PlanSession) =>
+    s.name.replace(/^\s*(جلسه|session)\s*[^\s:：\-–—]{1,4}\s*[:：\-–—]\s*/i, "").trim() || s.focus
+
 /** "۳ × ۸-۱۰" or "۳ × ۴۵ ثانیه". */
 export const exerciseDose = (e: PlanExercise) => {
     const sets = persianNumber(String(e.sets))
