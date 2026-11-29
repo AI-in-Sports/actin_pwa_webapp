@@ -121,15 +121,3 @@ const submitCompleteSurvey = async () => {
     <NuxtPage/>
   </NuxtLayout>
 </template>
-<style>
-/*
- * Layer 2.1.0's ThemeBottomSheet opens with the class "!animation-slide-up", but the
- * layer declares .animation-slide-up in @layer components, and Tailwind 4 only builds
- * the "!" (important) form for utilities. No rule matched, so every bottom drawer
- * stayed below the screen behind its backdrop. Remove once the layer declares it
- * with @utility (actin-pwa-layer 2.1.1).
- */
-.\!animation-slide-up {
-  animation: slide_top 0.5s ease forwards !important;
-}
-</style>
