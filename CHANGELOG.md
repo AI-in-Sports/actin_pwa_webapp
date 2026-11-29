@@ -5,6 +5,10 @@ All notable changes to this project are listed here.
 ## [Unreleased]
 
 - Add training plans: Request Training Plan under mirror results (assessment preselected; goal, experience, equipment, place, days, minutes, limitations, one specialist, tests to share), the request status until the specialist publishes, My Plan with the live version, next session and exercise details, and comments or Request Revision on that version. The "برنامه من" tab replaces the corrective program tab; that program stays reachable from results and home
+- Layer 2.1.2 (web app): bottom drawers work on iPhone Safari (they scroll when taller
+  than the screen, sit above the keyboard, lock the page behind them). The `app.vue`
+  workaround for 2.1.0's drawers is gone. The E2E suite runs on iPhone Safari (WebKit)
+  as well as Android Chrome.
 - Layer 2.1.0 and Nuxt 4.7 (web app and `mobile/`). Layer 2.0.4 fixes the Tailwind
   source paths, so the layer's dialogs and bottom sheets render over the page.
 - Shared components now come from the layer instead of local copies: `ThemeBorderButton`
