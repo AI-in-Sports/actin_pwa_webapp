@@ -178,6 +178,9 @@ useHead({title: "اکتین - صفحه اصلی"})
           <ThemeBorderButton v-if="latestSession" class="!text-base" @click="$router.push(`/mirror/${latestSession}`)">جزئیات نتایج</ThemeBorderButton>
         </section>
 
+        <!-- My Plan shortcut -->
+        <PlanShortcut/>
+
         <!-- Recommendation -->
         <section class="w-full rounded-3xl bg-mainYellow/20 p-4 flex flex-col gap-2">
           <p class="text-[12px] font-semibold text-mainBlack">پیشنهاد اکتین</p>
@@ -188,7 +191,7 @@ useHead({title: "اکتین - صفحه اصلی"})
             <template v-else>برای حفظ وضعیت فعلی، یک برنامه تمرینی منظم بگیرید.</template>
           </p>
           <div class="flex gap-2 mt-1">
-            <ThemeButton class="!text-sm !font-semibold" @click="$router.push('/ce')">برنامه تمرینی</ThemeButton>
+            <ThemeButton class="!text-sm !font-semibold" @click="$router.push('/ce')">حرکات اصلاحی</ThemeButton>
             <ThemeBorderButton class="!text-sm !font-semibold bg-white" @click="$router.push('/physio/list')">متخصصان</ThemeBorderButton>
           </div>
         </section>

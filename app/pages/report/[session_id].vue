@@ -124,7 +124,7 @@ const summary = computed(() => postureSummary((dataFetch.value as any)?.analyze?
     </ClientOnly>
 
     <div class="mt-[32px] mb-[24px] w-full max-w-[500px]">
-      <JourneyNextSteps :attention="summary.attention.length"/>
+      <JourneyNextSteps :attention="summary.attention.length" :session="String(route.params.session_id)"/>
     </div>
   </div>
 </template>

@@ -6,9 +6,9 @@ const menu = shallowRef([
     to: "/home"
   },
   {
-    text: "برنامه تمرینی",
+    text: "برنامه من",
     icon: "exercise",
-    to: "/ce"
+    to: "/plan"
   },
   {
     text: "متخصصان",
@@ -28,7 +28,7 @@ const menu = shallowRef([
 
 const route = useRoute()
 const isActive = (path: string) => {
-  return route.path === path
+  return route.path === path || route.path.startsWith(`${path}/`)
 }
 </script>
 

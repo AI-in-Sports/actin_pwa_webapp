@@ -179,7 +179,7 @@ const hasAny = computed(() =>
           برای این تست هنوز نتیجه‌ای ثبت نشده است.
         </p>
 
-        <JourneyNextSteps v-if="hasAny" :attention="postureAttention" class="mt-[8px]"/>
+        <JourneyNextSteps v-if="hasAny" :attention="postureAttention" :session="sessionId" class="mt-[8px]"/>
       </template>
     </div>
   </div>
