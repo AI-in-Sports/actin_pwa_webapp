@@ -30,11 +30,13 @@ const load = async () => {
     state.value = "error"
   }
 }
-onMounted(load)
-
 /** Requests still being prepared that are not the live one. */
 const preparing = computed(() => requests.value.filter(r =>
-    r.id !== live.value?.id && (r.status === "pending_review" || r.status === "needs_review")))
+    r.id !== live.value?.id && (r.status === "drafting" || r.status === "pending_review" || r.status === "needs_review")))
+
+// While a plan is being written, check again every few seconds: it goes live on its own.
+usePlanPolling(() => preparing.value.some(r => r.status === "drafting"), load)
+onMounted(load)
 const earlier = computed(() => requests.value.filter(r => r.id !== live.value?.id && !preparing.value.includes(r)))
 
 const cancel = async (r: PlanRequest) => {
@@ -74,8 +76,8 @@ const cancel = async (r: PlanRequest) => {
         </section>
 
         <ThemeEmptyState v-if="!live && !preparing.length" icon="exercise" title="هنوز برنامه‌ای ندارید">
-          بر اساس آخرین ارزیابی آینه، هدف و زمان خود را بگویید تا متخصص شما برنامه تمرینی‌تان را آماده کند.
-          <DsButton class="mt-4" @click="$router.push('/plan/request')">درخواست برنامه تمرینی</DsButton>
+          بر اساس آخرین ارزیابی آینه، هدف و زمان خود را بگویید تا برنامه تمرینی اصلاحی‌تان ساخته شود. متخصص شما آن را بررسی می‌کند.
+          <DsButton class="mt-4" @click="$router.push('/plan/request')">درخواست برنامه تمرینی اصلاحی</DsButton>
         </ThemeEmptyState>
 
         <DsButton v-else-if="live && !preparing.length" variant="ghost" block class="text-fg-muted"

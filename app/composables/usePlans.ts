@@ -13,8 +13,11 @@ export type PlanExperience = "none" | "beginner" | "intermediate" | "advanced"
 export type PlanEquipment =
     "bodyweight" | "dumbbells" | "barbell" | "kettlebell" | "bands" | "machines" | "cardio_machine" | "pull_up_bar" | "bench"
 export type PlanPlace = "home" | "gym" | "outdoor"
-/** What the member sees: drafting and draft problems stay behind pending_review. */
-export type PlanStatus = "pending_review" | "needs_review" | "published" | "revision_requested" | "rejected" | "cancelled"
+/**
+ * What the member sees: drafting while the first plan is written (then it is live at once);
+ * pending_review when the specialist has to write or check it first.
+ */
+export type PlanStatus = "drafting" | "pending_review" | "needs_review" | "published" | "revision_requested" | "rejected" | "cancelled"
 
 export type PlanExercise = {
     name: string
@@ -51,7 +54,10 @@ export type PlanBody = {
 export type PlanVersion = {
     version: number
     plan: PlanBody
+    /** null for the AI version */
     published_by_name: string | null
+    /** ai: sent as soon as it was drafted, before the specialist reviewed it. */
+    source: "ai" | "specialist"
     published_at: string
     note: string | null
 }
@@ -165,6 +171,7 @@ export const TEST_TEXT: Record<MirrorTest, string> = {
 }
 
 export const PLAN_STATUS: Record<PlanStatus, { text: string, tone: "neutral" | "success" | "warning" | "danger" | "info" | "accent" }> = {
+    drafting: { text: "در حال آماده‌سازی", tone: "info" },
     pending_review: { text: "در انتظار بررسی", tone: "info" },
     needs_review: { text: "نیاز به بررسی پزشک", tone: "warning" },
     published: { text: "فعال", tone: "success" },
@@ -223,6 +230,27 @@ export const useNextSession = (requestId: () => string, version: () => number, c
         try { localStorage.setItem(key.value, String(done.value)) } catch { /* private mode */ }
     }
     return { next, done, markDone }
+}
+
+/**
+ * Calls `tick` every few seconds while `active()` is true (a plan is being written),
+ * for at most a few minutes. Stops when the page unmounts.
+ */
+export const usePlanPolling = (active: () => boolean, tick: () => Promise<unknown>, everyMs = 3000, maxTicks = 60) => {
+    let timer: ReturnType<typeof setTimeout> | null = null
+    let ticks = 0
+    const stop = () => { if (timer) clearTimeout(timer); timer = null }
+    const schedule = () => {
+        stop()
+        if (!active() || ticks >= maxTicks) return
+        timer = setTimeout(async () => {
+            ticks++
+            try { await tick() } catch { /* the next tick tries again */ }
+            schedule()
+        }, everyMs)
+    }
+    watch(active, (on) => { if (on) schedule(); else stop() })
+    onBeforeUnmount(stop)
 }
 
 export const usePlans = () => {

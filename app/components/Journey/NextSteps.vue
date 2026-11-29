@@ -27,20 +27,20 @@ const planLink = computed(() =>
           <template v-if="attention > 0">
             {{ persianNumber(attention.toString()) }} ناحیه نیاز به اصلاح دارد.
           </template>
-          <template v-else>برای حفظ آن، برنامه تمرینی یا مشاوره بگیرید.</template>
+          <template v-else>برای حفظ آن، برنامه تمرینی اصلاحی یا مشاوره بگیرید.</template>
         </p>
       </div>
     </div>
 
     <p class="text-[14px] text-mainSubDead leading-7">
-      با یک <span class="text-mainBlack font-semibold">«برنامه تمرینی منظم»</span>
+      با یک <span class="text-mainBlack font-semibold">«برنامه تمرینی اصلاحی منظم»</span>
       یا در چند جلسه <span class="text-mainBlack font-semibold">«فیزیوتراپی»</span>
       وضعیت بدن شما بهبود می‌یابد.
     </p>
 
     <button type="button" class="w-full rounded-full bg-mainYellow text-mainBlack font-semibold text-[16px] p-[12px] hover:scale-[0.98]"
             data-testid="request-plan" @click="$router.push(planLink)">
-      درخواست برنامه تمرینی
+      درخواست برنامه تمرینی اصلاحی
     </button>
     <div class="flex gap-2">
       <ThemeBorderButton class="!text-[15px] !font-semibold" @click="$router.push('/ce')">

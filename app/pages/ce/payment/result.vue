@@ -60,7 +60,7 @@ useHead({title: `اکتین - ${status.value === 1 ? 'پرداخت ناموفق'
 
     <ThemeButton @click="goto('/ce/payment')" v-if="status === 1">پرداخت مجدد</ThemeButton>
     <div v-else class="w-full flex flex-col items-center gap-[12px]">
-      <p class="text-[14px] text-[#666666] text-center leading-7">برنامه تمرینی شما فعال شد و از امروز می‌توانید جلسه اول را شروع کنید.</p>
+      <p class="text-[14px] text-[#666666] text-center leading-7">برنامه تمرینی اصلاحی شما فعال شد و از امروز می‌توانید جلسه اول را شروع کنید.</p>
       <ThemeButton @click="goto('/ce')">مشاهده برنامه</ThemeButton>
     </div>
   </div>

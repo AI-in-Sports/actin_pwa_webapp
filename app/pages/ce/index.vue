@@ -29,7 +29,7 @@ onMounted(() => {
 
 const goToGenerate = () =>  location.href = `/ce/generate?nocache=${(new Date()).getTime()}`
 
-useHead({title: "اکتین - برنامه تمرینی"})
+useHead({title: "اکتین - برنامه تمرینی اصلاحی"})
 </script>
 
 <template>
@@ -59,7 +59,7 @@ useHead({title: "اکتین - برنامه تمرینی"})
         </span>
 
           <span v-if="data?.mode === 3">
-          برنامه تمرینی شما با موفقیت ایجاد شده ولی هزینه آن پرداخت نشده است.
+          برنامه تمرینی اصلاحی شما با موفقیت ایجاد شده ولی هزینه آن پرداخت نشده است.
         </span>
       </p>
 
