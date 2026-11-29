@@ -39,6 +39,7 @@ await useLazyAsyncData('home_data', async () => {
 })
 
 const heartRate = computed(() => latestOf(measurements.value, "heart_rate"))
+const heartReading = computed(() => heartRate.value ? heartRateReading(heartRate.value.data?.bpm, heartRate.value.pulse_check) : null)
 const bodyComposition = computed(() => latestOf(measurements.value, "body_composition"))
 const latestSession = computed(() => measurements.value?.find(m => m.session_id && m.type !== "posture")?.session_id ?? null)
 
@@ -54,7 +55,7 @@ const stats = computed(() => {
   if (profile.user_info.height) list.push({ label: "قد", value: persianNumber(profile.user_info.height.toString()), unit: "cm" })
   const weight = bodyComposition.value?.data?.weight_kg ?? profile.user_info.weight
   if (weight) list.push({ label: "وزن", value: faNumber(weight), unit: "kg" })
-  if (heartRate.value?.data?.bpm) list.push({ label: "ضربان", value: faNumber(heartRate.value.data.bpm, 0), unit: "BPM" })
+  if (heartReading.value?.bpm) list.push({ label: "ضربان", value: faNumber(heartReading.value.bpm, 0), unit: "BPM" })
   return list
 })
 
@@ -160,12 +161,20 @@ useHead({title: "اکتین - صفحه اصلی"})
           </div>
           <ThemeInfoRow v-if="bodyComposition?.data?.body_fat_pct != null" title="چربی بدن" :value="faNumber(bodyComposition.data.body_fat_pct)" unit="٪"/>
           <ThemeInfoRow v-if="bodyComposition?.data?.muscle_mass_kg != null" title="توده عضلانی" :value="faNumber(bodyComposition.data.muscle_mass_kg)" unit="کیلوگرم"/>
-          <div v-if="heartRate?.data?.bpm" class="flex items-center justify-between">
-            <p class="text-base text-fg-muted">ضربان قلب</p>
-            <span :class="toneClass(restingHeartRateBand(heartRate.data.bpm).tone)" class="rounded-full px-3 py-1 text-[13px] font-medium">
-              {{ restingHeartRateBand(heartRate.data.bpm).text }}
-            </span>
-          </div>
+          <template v-if="heartReading?.bpm">
+            <div class="flex items-center justify-between">
+              <p class="text-base text-fg-muted flex flex-col">
+                <span>ضربان قلب <span class="text-mainBlack font-semibold">{{ faNumber(heartReading.bpm, 0) }}</span></span>
+                <span v-if="heartReading.source === 'manual'" class="text-[12px]">شمارش دستی نبض</span>
+              </p>
+              <span :class="toneClass(restingHeartRateBand(heartReading.bpm).tone)" class="rounded-full px-3 py-1 text-[13px] font-medium shrink-0">
+                {{ restingHeartRateBand(heartReading.bpm).text }}
+              </span>
+            </div>
+            <p class="text-[12px] text-mainSubDead leading-5">
+              {{ heartReading.source === 'manual' ? `${MIRROR_HEART_RATE_CAVEAT} ${MANUAL_PULSE_NOTE}` : MIRROR_HEART_RATE_CAVEAT }}
+            </p>
+          </template>
           <ThemeBorderButton v-if="latestSession" class="!text-base" @click="$router.push(`/mirror/${latestSession}`)">جزئیات نتایج</ThemeBorderButton>
         </section>
 

@@ -11,6 +11,7 @@ const { data, pending, error } = useAsyncData(
 const m = computed(() => data.value?.measurement)
 const findings = computed(() => (m.value?.type === 'posture' ? postureFindings(m.value.data) : []))
 const flagged = computed(() => findings.value.filter((f) => f.level !== 'ok'))
+const pulse = computed(() => (m.value ? pulseComparison(m.value) : null))
 const LEVEL_TONE = { ok: 'success', watch: 'warning', risk: 'danger' } as const
 const LEVEL_TEXT = { ok: 'طبیعی', watch: 'نیازمند توجه', risk: 'نیازمند بررسی' } as const
 </script>
@@ -38,6 +39,26 @@ const LEVEL_TEXT = { ok: 'طبیعی', watch: 'نیازمند توجه', risk: '
           <dd class="text-title-sm font-semibold mt-1">{{ row.value }}</dd>
         </div>
       </dl>
+
+      <template v-if="m.type === 'heart_rate'">
+        <dl v-if="pulse" class="grid grid-cols-3 gap-2 text-center" aria-label="شمارش دستی و آینه">
+          <div class="rounded-input bg-success/10 p-3">
+            <dt class="text-caption text-fg-muted">شمارش دستی</dt>
+            <dd class="text-title-sm font-semibold mt-1">{{ faDigits(pulse.manual) }}</dd>
+          </div>
+          <div class="rounded-input bg-surface-2 p-3">
+            <dt class="text-caption text-fg-muted">آینه</dt>
+            <dd class="text-title-sm font-semibold mt-1">{{ pulse.mirror === null ? '—' : faDigits(pulse.mirror) }}</dd>
+          </div>
+          <div class="rounded-input bg-surface-2 p-3">
+            <dt class="text-caption text-fg-muted">اختلاف</dt>
+            <dd class="text-title-sm font-semibold mt-1" dir="ltr">{{ pulse.signed }}</dd>
+          </div>
+        </dl>
+        <p role="note" class="rounded-input bg-warning/10 p-3 text-body-sm">
+          {{ pulse ? `${MIRROR_HEART_RATE_CAVEAT} ${MANUAL_PULSE_NOTE}` : MIRROR_HEART_RATE_CAVEAT }}
+        </p>
+      </template>
 
       <div v-else class="flex flex-col gap-2">
         <p class="text-body">{{ headline(m) }}</p>

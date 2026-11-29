@@ -22,3 +22,30 @@ export const toneClass = (tone: "good" | "warn" | "bad") => ({
     warn: "bg-mainYellow/20 text-mainDarkYellow",
     bad: "bg-mainRed/10 text-mainRed"
 })[tone]
+
+/** Shown wherever the app shows a heart rate the mirror's camera read. */
+export const MIRROR_HEART_RATE_CAVEAT = "ضربان قلب گرفته شده توسط آیینه ممکنه خطا داشته باشه."
+export const MANUAL_PULSE_NOTE = "ضربانی که با شمردن نبض روی مچ ثبت شده قابل‌اعتمادتره."
+
+type PulseCheckLike = { manual_bpm: number, camera_bpm: number | null, difference_bpm: number | null } | null | undefined
+
+/**
+ * The heart rate to show: the hand count when the scan had a pulse check (it is the more
+ * reliable reading), otherwise the mirror's camera reading.
+ */
+export const heartRateReading = (mirrorBpm: number | null | undefined, pulse: PulseCheckLike) => {
+    const manual = pulse && typeof pulse.manual_bpm === "number" ? pulse.manual_bpm : null
+    const mirror = typeof mirrorBpm === "number" ? mirrorBpm : pulse?.camera_bpm ?? null
+    const difference = manual !== null && mirror !== null ? Math.round((mirror - manual) * 10) / 10 : null
+    return {
+        bpm: manual ?? mirror,
+        source: (manual !== null ? "manual" : "mirror") as "manual" | "mirror",
+        manual,
+        mirror,
+        difference,
+    }
+}
+
+/** "+۱۲" / "−۴" / "۰" for a bpm difference. */
+export const signedFa = (value: number) =>
+    value === 0 ? faNumber(0) : `${value > 0 ? "+" : "−"}${faNumber(Math.abs(value), 0)}`

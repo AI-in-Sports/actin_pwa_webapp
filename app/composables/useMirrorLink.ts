@@ -25,12 +25,30 @@ export type LinkPreview = {
     claimed_by_you: boolean
 }
 
+/**
+ * The wrist pulse the person counted by hand during the same scan (the mirror's pulse
+ * check), beside the camera reading of that window. The hand count is the more reliable.
+ */
+export type PulseCheck = {
+    manual_bpm: number
+    count: number
+    duration_s: number
+    camera_bpm: number | null
+    camera_status: "ok" | "insufficient_signal" | "unavailable"
+    /** camera_bpm − manual_bpm; null when the camera gave no reading. */
+    difference_bpm: number | null
+    sample: boolean
+    measured_at: string
+}
+
 export type HeartRateResult = {
     bpm: number
     measured_at?: string
     hrv_ms?: number | null
     duration_s?: number | null
     samples_bpm?: number[] | null
+    /** Null or missing when there was no pulse check in this scan. */
+    pulse_check?: PulseCheck | null
 }
 
 export type BodyCompositionResult = {

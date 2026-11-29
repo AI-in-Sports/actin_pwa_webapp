@@ -1,3 +1,4 @@
+import type { PulseCheck } from "~/composables/useMirrorLink"
 /**
  * Client for the member side of the care API in actin_pwa_backend (/care/v1/me/...):
  * the centers the member belongs to, what each may see (consent), the specialists the
@@ -47,6 +48,8 @@ export type Measurement = {
     revision: number
     corrected: boolean
     updated_at: string | null
+    /** Heart rate only: the wrist pulse counted by hand in the same scan. */
+    pulse_check?: PulseCheck | null
 }
 
 /** Version of the sharing text shown in the app (scan page and progress page). */

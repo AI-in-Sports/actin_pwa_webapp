@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   claimErrorOf, consentBody, consentSentence, faDigits, headline, isLinkCode, latestByTest, measurementRows,
-  normalizeCode, postureFindings, previewBlocker, refFromScan, tokenFromScan, trend, type LinkPreview, type Measurement,
+  normalizeCode, postureFindings, previewBlocker, pulseComparison, refFromScan, tokenFromScan, trend, type LinkPreview, type Measurement,
 } from '../app/utils/app'
 
 const m = (over: Partial<Measurement>): Measurement => ({
@@ -108,5 +108,22 @@ describe('sharing', () => {
     expect(consentSentence({ status: 'withdrawn', categories: ['posture'], audiences: ['specialists'], recorded_at: null })).toMatch(/هیچ‌کدام/)
     expect(consentSentence({ status: 'granted', categories: ['heart_rate'], audiences: ['specialists'], recorded_at: null }))
       .toBe('متخصصان شما نتایج ضربان قلب را می‌بینند.')
+  })
+})
+
+describe('heart rate counted by hand', () => {
+  const check = { manual_bpm: 72, count: 18, duration_s: 15, camera_bpm: 84, camera_status: 'ok' as const, difference_bpm: 12, sample: false, measured_at: '2026-11-01T10:00:00Z' }
+
+  it('headlines the hand count when the scan had a pulse check', () => {
+    expect(headline(m({ data: { bpm: 84 }, pulse_check: check }))).toBe('۷۲ ضربه در دقیقه (شمارش دستی)')
+    expect(headline(m({ data: { bpm: 84 }, pulse_check: null }))).toBe('۸۴ ضربه در دقیقه')
+  })
+
+  it('compares the mirror with the hand count', () => {
+    expect(pulseComparison(m({ data: { bpm: 84 }, pulse_check: check }))).toEqual({ manual: 72, mirror: 84, difference: 12, signed: '+۱۲' })
+    expect(pulseComparison(m({ data: { bpm: 68 }, pulse_check: check }))!.signed).toBe('−۴')
+    expect(pulseComparison(m({ data: {}, pulse_check: { ...check, camera_bpm: null, difference_bpm: null } }))!.signed).toBe('—')
+    expect(pulseComparison(m({ data: { bpm: 84 } }))).toBeNull()
+    expect(pulseComparison(m({ type: 'body_composition', pulse_check: check }))).toBeNull()
   })
 })
