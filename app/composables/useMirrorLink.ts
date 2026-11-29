@@ -55,7 +55,7 @@ export type LinkResults = {
      * case: needs_review means the center hasn't decided yet, rejected that it declined.
      * Missing on older backends.
      */
-    membership?: "claimed" | "needs_review" | "rejected
+    membership?: "claimed" | "needs_review" | "rejected"
     /** Same graded shape as report.analyze.zones in the posture report. */
     posture?: any
     heart_rate?: HeartRateResult | null
