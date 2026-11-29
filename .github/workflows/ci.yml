@@ -125,7 +125,7 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           pnpm typecheck
-          pnpm exec playwright install --with-deps chromium
+          pnpm exec playwright install --with-deps chromium webkit
       - name: Start the API and the member app
         if: steps.gate.outputs.run == 'true'
         working-directory: webapp/e2e
