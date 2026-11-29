@@ -3,7 +3,9 @@
  *
  * A mirror test session is addressed by a `ref`: either the session id carried in the
  * QR link (app.actinhealth.ir/scan/<sessionId>) or the 6-digit code shown on the mirror.
- * Claiming by session id also needs the code; claiming by code needs nothing else.
+ * Claiming by session id also needs the code, unless the QR link's one-time token (?t=) is sent;
+ * claiming by code needs nothing else. Guests (not on the center's member list) see their results
+ * right after claiming; the center decides later whether they become its client.
  */
 
 export type MirrorTest = "posture" | "heart_rate" | "body_composition"
@@ -48,6 +50,12 @@ export type LinkResults = {
     session_id: string
     measured_at: string
     center: { name: string, type: CenterType }
+    /**
+     * Whether the center has taken the person as its client. Guests see their results in any
+     * case: needs_review means the center hasn't decided yet, rejected that it declined.
+     * Missing on older backends.
+     */
+    membership?: "claimed" | "needs_review" | "rejected"
     /** Same graded shape as report.analyze.zones in the posture report. */
     posture?: any
     heart_rate?: HeartRateResult | null
@@ -70,6 +78,21 @@ export type ClaimError =
     | "locked"          // 429: too many wrong codes
     | "unauthorized"    // token missing or expired
     | "server"
+
+const claimTokenKey = (ref: string) => `mirrorClaimToken:${ref}`
+
+/** Remembers the QR link's one-time token for this tab (sessionStorage; never throws). */
+export const rememberClaimToken = (ref: string, token: string) => {
+    try { sessionStorage.setItem(claimTokenKey(ref), token) } catch { /* private mode */ }
+}
+
+export const claimTokenFor = (ref: string): string | undefined => {
+    try { return sessionStorage.getItem(claimTokenKey(ref)) ?? undefined } catch { return undefined }
+}
+
+export const forgetClaimToken = (ref: string) => {
+    try { sessionStorage.removeItem(claimTokenKey(ref)) } catch { /* ignore */ }
+}
 
 /** True when the ref is the short numeric code rather than a QR session id (length is configurable, 4 to 9). */
 export const isLinkCode = (ref: string) => /^\d{4,9}$/.test(ref)
@@ -95,7 +118,7 @@ const attemptsLeftOf = (error: unknown): number | undefined =>
 const base = (ref: string) => `/mirror/v1/link/sessions/${encodeURIComponent(ref)}`
 
 export const useMirrorLink = () => {
-    const call = <T>(path: string, options: { method?: "GET" | "POST", body?: any, auth?: boolean } = {}) => {
+    const call = <T>(path: string, options: { method?: "GET" | "POST", body?: any, auth?: boolean, query?: Record<string, string> } = {}) => {
         const store = useAuthStore()
         const headers: Record<string, string> = {}
 
@@ -105,26 +128,28 @@ export const useMirrorLink = () => {
             baseURL: useRuntimeConfig().public.APP_BACKEND as string,
             method: options.method ?? "GET",
             body: options.body,
+            query: options.query,
             headers
         })
     }
 
     /** Returns null when the backend does not know this ref (legacy posture QR or a typo). */
-    const preview = async (ref: string): Promise<LinkPreview | null> => {
+    const preview = async (ref: string, claimToken?: string): Promise<LinkPreview | null> => {
         try {
-            return await call<LinkPreview>(base(ref))
+            return await call<LinkPreview>(base(ref), { query: claimToken ? { t: claimToken } : undefined })
         } catch (error) {
             if (statusOf(error) === 404) return null
             throw error
         }
     }
 
-    const claim = async (ref: string, linkCode?: string): Promise<ClaimOutcome> => {
+    const claim = async (ref: string, linkCode?: string, claimToken?: string): Promise<ClaimOutcome> => {
         try {
+            const body = linkCode ? { link_code: linkCode } : claimToken ? { claim_token: claimToken } : undefined
             const response = await call<{ session_id: string, status?: LinkStatus }>(`${base(ref)}/claim`, {
                 method: "POST",
                 auth: true,
-                body: linkCode ? { link_code: linkCode } : undefined
+                body
             })
 
             return response.status === "needs_review"

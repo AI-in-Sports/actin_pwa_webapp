@@ -180,6 +180,21 @@ export const refFromScan = (raw: string): string | null => {
   return match ? (match[1] ?? null) : null
 }
 
+/**
+ * The one-time token in the mirror's QR link (`.../scan/<id>?t=<token>`). With it the code on the
+ * mirror screen isn't needed. Null for a typed code, a link without one, or a foreign host.
+ */
+export const tokenFromScan = (raw: string): string | null => {
+  try {
+    const url = new URL(raw.trim())
+    if (!/(^|\.)actinhealth\.ir$/.test(url.hostname)) return null
+    const t = url.searchParams.get('t')
+    return t && /^[A-Za-z0-9_-]{16,64}$/.test(t) ? t : null
+  } catch {
+    return null
+  }
+}
+
 export type ClaimError =
   | 'wrong_code' | 'not_member' | 'not_found' | 'conflict' | 'expired' | 'locked' | 'unauthorized' | 'network' | 'server'
 
@@ -213,8 +228,8 @@ export const previewBlocker = (p: LinkPreview): string | null => {
   switch (p.status) {
     case 'pending': return 'آینه هنوز در حال اندازه‌گیری است. پس از پایان تست دوباره امتحان کنید.'
     case 'claimed': return CLAIM_ERROR_TEXT.conflict
-    case 'needs_review': return 'این نتیجه منتظر تایید مرکز است.'
-    case 'rejected': return 'مرکز ثبت این نتیجه را تایید نکرد. لطفا با پذیرش مرکز تماس بگیرید.'
+    case 'needs_review':
+    case 'rejected': return CLAIM_ERROR_TEXT.conflict
     case 'expired':
     case 'cancelled': return CLAIM_ERROR_TEXT.expired
     default: return null
