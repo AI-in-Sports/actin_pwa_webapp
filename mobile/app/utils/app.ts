@@ -136,7 +136,11 @@ const FIELD_LABEL: Record<string, string> = {
   bmr_kcal: 'متابولیسم پایه (کیلوکالری)',
 }
 /** Device-side fields a member has no use for. */
-const HIDDEN_FIELDS = new Set(['impedance_ohm', 'scale_model', 'confidence', 'samples_bpm', 'measured_at'])
+const HIDDEN_FIELDS = new Set([
+  'impedance_ohm', 'scale_model', 'confidence', 'samples_bpm', 'measured_at',
+  // Heart rate telemetry: shown by <HeartRateMetrics> (signal quality, HRV, the charts) instead.
+  'hrv_ms', 'sdnn_ms', 'snr_db', 'signal_quality', 'wave', 'wave_hz', 'psd', 'psd_peak_bpm',
+])
 
 export const fieldLabel = (key: string) => FIELD_LABEL[key] ?? key
 

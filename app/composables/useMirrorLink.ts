@@ -44,7 +44,21 @@ export type PulseCheck = {
 export type HeartRateResult = {
     bpm: number
     measured_at?: string
+    /** HRV, RMSSD (beat to beat), ms. */
     hrv_ms?: number | null
+    /** HRV, SDNN (overall), ms. */
+    sdnn_ms?: number | null
+    /** Signal quality index: SNR of the pulse peak, dB. */
+    snr_db?: number | null
+    /** From snr_db, added by the backend: good >= 6 dB, fair >= 0 dB. */
+    signal_quality?: "good" | "fair" | "low" | null
+    /** PPG pulse waveform of the final window, -1..1, at wave_hz samples per second. */
+    wave?: number[] | null
+    wave_hz?: number | null
+    /** Welch power spectrum: [bpm, power 0..1] pairs. */
+    psd?: [number, number][] | null
+    /** bpm of the spectrum's highest bin, added by the backend. */
+    psd_peak_bpm?: number | null
     duration_s?: number | null
     samples_bpm?: number[] | null
     /** Null or missing when there was no pulse check in this scan. */

@@ -55,6 +55,8 @@ const LEVEL_TEXT = { ok: 'طبیعی', watch: 'نیازمند توجه', risk: '
             <dd class="text-title-sm font-semibold mt-1" dir="ltr">{{ pulse.signed }}</dd>
           </div>
         </dl>
+        <!-- Signal quality, HRV, pulse wave and spectrum, when the mirror recorded them. -->
+        <HeartRateMetrics :data="m.data"/>
         <p role="note" class="rounded-input bg-warning/10 p-3 text-body-sm">
           {{ pulse ? `${MIRROR_HEART_RATE_CAVEAT} ${MANUAL_PULSE_NOTE}` : MIRROR_HEART_RATE_CAVEAT }}
         </p>
