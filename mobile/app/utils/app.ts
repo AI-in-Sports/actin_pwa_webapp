@@ -96,6 +96,13 @@ export const TEST_ICON: Record<MirrorTest, string> = {
   posture: 'accessibility_new',
 }
 
+/** Icon badge colours: the heart is red, as on the mirror and the web app; the others use the accent. */
+export const TEST_ICON_TONE: Record<MirrorTest, string> = {
+  body_composition: 'bg-accent/10 text-accent',
+  heart_rate: 'bg-danger/10 text-danger',
+  posture: 'bg-accent/10 text-accent',
+}
+
 export const CENTER_LABEL: Record<CenterType, string> = {
   club: 'باشگاه',
   organization: 'سازمان',

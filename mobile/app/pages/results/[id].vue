@@ -23,7 +23,7 @@ const LEVEL_TEXT = { ok: 'طبیعی', watch: 'نیازمند توجه', risk: '
   <template v-else-if="m">
     <DsCard class="flex flex-col gap-4">
       <div class="flex items-center gap-3">
-        <span class="size-12 rounded-full bg-accent/10 text-accent grid place-items-center">
+        <span :class="TEST_ICON_TONE[m.type]" class="size-12 rounded-full grid place-items-center">
           <MaterialSymbols theme="rounded" filled>{{ TEST_ICON[m.type] }}</MaterialSymbols>
         </span>
         <div class="flex-1">
