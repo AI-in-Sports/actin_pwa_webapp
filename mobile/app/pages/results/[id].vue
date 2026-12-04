@@ -23,7 +23,7 @@ const LEVEL_TEXT = { ok: 'طبیعی', watch: 'نیازمند توجه', risk: '
   <template v-else-if="m">
     <DsCard class="flex flex-col gap-4">
       <div class="flex items-center gap-3">
-        <span class="size-12 rounded-full bg-accent/10 text-accent grid place-items-center">
+        <span :class="TEST_ICON_TONE[m.type]" class="size-12 rounded-full grid place-items-center">
           <MaterialSymbols theme="rounded" filled>{{ TEST_ICON[m.type] }}</MaterialSymbols>
         </span>
         <div class="flex-1">
@@ -55,6 +55,8 @@ const LEVEL_TEXT = { ok: 'طبیعی', watch: 'نیازمند توجه', risk: '
             <dd class="text-title-sm font-semibold mt-1" dir="ltr">{{ pulse.signed }}</dd>
           </div>
         </dl>
+        <!-- Signal quality, HRV, pulse wave and spectrum, when the mirror recorded them. -->
+        <HeartRateMetrics :data="m.data"/>
         <p role="note" class="rounded-input bg-warning/10 p-3 text-body-sm">
           {{ pulse ? `${MIRROR_HEART_RATE_CAVEAT} ${MANUAL_PULSE_NOTE}` : MIRROR_HEART_RATE_CAVEAT }}
         </p>

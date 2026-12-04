@@ -33,7 +33,7 @@ const weightTrend = computed(() => latest.value.body_composition ? trend(list.va
       <NuxtLink
         v-for="t in TESTS.filter((x) => latest[x])" :key="t" :to="`/results/${latest[t]!.id}`"
         class="rounded-card bg-surface shadow-card p-card flex items-center gap-4">
-        <span class="size-12 rounded-full bg-accent/10 text-accent grid place-items-center shrink-0">
+        <span :class="TEST_ICON_TONE[t]" class="size-12 rounded-full grid place-items-center shrink-0">
           <MaterialSymbols theme="rounded" filled>{{ TEST_ICON[t] }}</MaterialSymbols>
         </span>
         <span class="flex-1 min-w-0 flex flex-col gap-1">

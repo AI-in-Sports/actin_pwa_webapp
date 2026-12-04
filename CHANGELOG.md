@@ -4,6 +4,7 @@ All notable changes to this project are listed here.
 
 ## [Unreleased]
 
+- Heart rate results show the mirror's new telemetry (web mirror results and `mobile/` result details): «کیفیت سیگنال» (SNR in dB, graded خوب/متوسط/ضعیف, with a note when weak), «تغییرپذیری ضربان» (RMSSD «ضربه‌به‌ضربه» and SDNN «کلی»), and the charts «موج نبض» (PPG waveform with each beat marked) and «طیف ضربان» (Welch spectrum with the peak). Each part shows only when the result has it, so older results look as before. The hand count stays first with its caveat.
 - Plans: the plan appears in My Plan a few seconds after the request ("در حال آماده‌سازی" while it is written, then the page moves to My Plan), with a note that the specialist reviews it. Versions the specialist publishes later replace it. "برنامه تمرینی" is now "برنامه تمرینی اصلاحی" throughout the app
 - Add training plans: Request Training Plan under mirror results (assessment preselected; goal, experience, equipment, place, days, minutes, limitations, one specialist, tests to share), the request status until the specialist publishes, My Plan with the live version, next session and exercise details, and comments or Request Revision on that version. The "برنامه من" tab replaces the corrective program tab; that program stays reachable from results and home
 - Layer 2.1.2 (web app): bottom drawers work on iPhone Safari (they scroll when taller

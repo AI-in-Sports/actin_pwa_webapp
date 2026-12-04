@@ -6,8 +6,9 @@ const props = defineProps<{ result: HeartRateResult }>()
 const reading = computed(() => heartRateReading(props.result.bpm, props.result.pulse_check))
 const band = computed(() => restingHeartRateBand(reading.value.bpm ?? props.result.bpm))
 
-/** Small trace of the per-second readings, if the mirror sent them. */
+/** Small trace of the per-second readings, for older results without the pulse waveform. */
 const trace = computed(() => {
+  if ((props.result.wave?.length ?? 0) >= 2) return null
   const samples = (props.result.samples_bpm ?? []).filter((v) => Number.isFinite(v))
   if (samples.length < 2) return null
 
@@ -59,16 +60,12 @@ const trace = computed(() => {
                 vector-effect="non-scaling-stroke"/>
     </svg>
 
-    <dl class="grid grid-cols-2 gap-[12px] mt-[16px] text-[14px]">
-      <div v-if="result.hrv_ms != null">
-        <dt class="text-mainSubDead">تغییرپذیری ضربان (HRV)</dt>
-        <dd class="text-mainBlack font-medium mt-[2px]">{{ faNumber(result.hrv_ms, 0) }} میلی‌ثانیه</dd>
-      </div>
-      <div v-if="result.duration_s != null">
-        <dt class="text-mainSubDead">مدت اندازه‌گیری</dt>
-        <dd class="text-mainBlack font-medium mt-[2px]">{{ faNumber(result.duration_s, 0) }} ثانیه</dd>
-      </div>
-    </dl>
+    <!-- Signal quality, HRV, pulse wave and spectrum, when the mirror recorded them. -->
+    <HeartRateMetrics class="mt-[16px]" :data="result"/>
+
+    <p v-if="result.duration_s != null" class="text-[13px] text-mainSubDead mt-[12px]">
+      مدت اندازه‌گیری: {{ faNumber(result.duration_s, 0) }} ثانیه
+    </p>
 
     <p class="flex gap-[6px] items-start rounded-[16px] bg-mainYellow/20 text-mainBlack text-[13px] leading-6 p-[12px] mt-[16px]" role="note">
       <MaterialSymbols theme="rounded" class="text-[18px] text-mainDarkYellow">info</MaterialSymbols>
