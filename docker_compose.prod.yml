@@ -23,7 +23,7 @@ name: actin-prod
 
 services:
   actin_webapp:
-    image: ${WEBAPP_IMAGE:-ghcr.io/ai-in-sports/actin_pwa_webapp:sha-4fed771}
+    image: ${WEBAPP_IMAGE:-ghcr.io/ai-in-sports/actin_pwa_webapp:sha-9ae0eb1}
     container_name: actin_webapp
     restart: unless-stopped
     pull_policy: always
